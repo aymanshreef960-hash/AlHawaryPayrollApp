@@ -12,26 +12,36 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract Android project
+      - name: Check ZIP file
+        run: |
+          ls -lh
+          test -f AlHawary_Fresh_Android_Project.zip
+
+      - name: Extract project
         run: |
           mkdir -p project
           unzip -o AlHawary_Fresh_Android_Project.zip -d project
-          find project -name gradlew -type f
+
+      - name: Find Android project
+        run: |
+          find project -name settings.gradle -o -name settings.gradle.kts
+          find project -name gradlew
 
       - name: Build APK
         run: |
           GRADLEW=$(find project -name gradlew -type f | head -n 1)
           if [ -z "$GRADLEW" ]; then
-            echo "ERROR: gradlew was not found in the ZIP"
+            echo "ERROR: gradlew not found"
             exit 1
           fi
-          cd "$(dirname "$GRADLEW")"
+          PROJECT_DIR=$(dirname "$GRADLEW")
+          cd "$PROJECT_DIR"
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
 
